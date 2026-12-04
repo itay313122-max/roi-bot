@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>סדר — משימות</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, quick, personal — a tool open mid-day.
+   IDEA: a pharmacy-style label: flat blocks, one bold heading, clear doses (tasks).
+   PICTURE: the working list itself, large, under a modest title.
+   COLOUR and TYPE: white + emerald block sidebar + pale pink accents, black ink; Rubik 800/400.
+   LAYOUT: sidebar of lists | list pane | detail drawer; stacks on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#04140d);--ink:light-dark(#0b0b0b,#eaf7f0);--mut:light-dark(#5d6b64,#94a89e);--em:#00a86b;--emd:light-dark(#00915c,#00c27c);--pk:light-dark(#ffd6e0,#5a2734);--ln:light-dark(#e6ece9,#163126);--card:light-dark(#f6faf8,#0a2219);--side:light-dark(#00a86b,#062a1c);--sideInk:light-dark(#fff,#d8f5e6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--em);outline-offset:2px}
+.app{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
+aside{background:var(--side);color:var(--sideInk);padding:20px 12px;display:flex;flex-direction:column;gap:4px}
+.brand{font-weight:800;font-size:26px;padding:4px 12px 14px;letter-spacing:-.5px}
+.nav{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 12px;border:0;border-radius:10px;background:none;text-align:start;font-size:16px}
+.nav:hover{background:rgba(255,255,255,.12)}.nav.on{background:rgba(255,255,255,.22);font-weight:700}
+.nav .c{margin-inline-start:auto;font-size:13px;opacity:.85}
+.nav svg{width:20px;height:20px;flex:none}
+.sep{height:1px;background:rgba(255,255,255,.25);margin:10px 8px}
+.sub{font-size:13px;opacity:.8;padding:4px 12px}
+.addp{opacity:.9}
+main{padding:clamp(20px,4vw,48px) max(4vw,16px);max-width:900px;width:100%}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 6px;font-weight:800;text-wrap:balance;display:flex;align-items:center;gap:12px}
+h1 input{border:0;background:none;font-weight:800;width:100%;padding:0}
+.meta{color:var(--mut);margin:0 0 22px}
+.quick{display:flex;gap:8px;margin-bottom:18px}
+.quick input{flex:1;font-size:16px;min-height:48px;padding:10px 14px;border:2px solid var(--ln);border-radius:12px;background:var(--card)}
+.quick input:focus{border-color:var(--em);outline:0}
+.btn{min-height:44px;padding:8px 16px;border-radius:12px;border:0;background:var(--em);color:#fff;font-weight:700}
+.btn.g{background:var(--card);color:var(--ink);border:1px solid var(--ln)}
+.btn.d{background:var(--pk);color:light-dark(#7a1530,#ffd6e0)}
+h2{font-size:15px;font-weight:700;color:var(--emd);margin:22px 0 6px;border-bottom:1px solid var(--ln);padding-bottom:4px}
+ul{list-style:none;margin:0;padding:0}
+.t{display:flex;align-items:flex-start;gap:12px;padding:10px 8px;border-radius:10px;cursor:pointer}
+.t:hover{background:var(--card)}.t.sel{background:var(--pk)}
+.ck{flex:none;width:22px;height:22px;margin-top:2px;border-radius:50%;border:2px solid var(--mut);background:none;display:grid;place-items:center;padding:0}
+.ck.done{background:var(--em);border-color:var(--em)}
+.ck.done::after{content:"";width:9px;height:5px;border:2.5px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.tt{flex:1}.tt b{font-weight:500}
+.done+.tt b{text-decoration:line-through;color:var(--mut)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px;font-size:13px;color:var(--mut)}
+.pill{background:var(--card);border:1px solid var(--ln);border-radius:99px;padding:0 8px;white-space:nowrap}
+.pill.due{background:var(--pk);border-color:transparent;color:light-dark(#7a1530,#ffd6e0)}
+.star{color:#e0a100}
+.empty{padding:40px 0;color:var(--mut);text-align:center}
+.empty svg{width:120px;height:120px;display:block;margin:0 auto 10px}
+.drawer{position:fixed;inset-block:0;inset-inline-end:0;width:min(420px,100%);background:var(--bg);border-inline-start:1px solid var(--ln);box-shadow:-10px 0 40px rgba(0,0,0,.12);padding:22px;overflow:auto;transform:translateX(-110%);transition:transform .2s;z-index:5}
+[dir=rtl] .drawer{inset-inline-end:auto;inset-inline-start:0;transform:translateX(110%)}
+.drawer.open{transform:none}
+.drawer label{display:block;font-size:13px;color:var(--mut);margin:14px 0 4px}
+.drawer input,.drawer textarea,.drawer select{width:100%;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--ln);border-radius:10px;background:var(--card)}
+.drawer textarea{min-height:90px;resize:vertical}
+.when{display:flex;flex-wrap:wrap;gap:6px}
+.when button{min-height:40px;padding:6px 12px;border-radius:99px;border:1px solid var(--ln);background:var(--card)}
+.when button.on{background:var(--em);color:#fff;border-color:var(--em)}
+.cl li{display:flex;gap:8px;align-items:center;padding:4px 0}
+.cl input[type=text]{min-height:36px}
+.row{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+.toast{position:fixed;bottom:20px;inset-inline-start:50%;transform:translateX(50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;display:none;gap:12px;align-items:center;z-index:9}
+.toast button{background:none;border:0;color:var(--em);font-weight:700;min-height:36px}
+.note{font-size:13px;color:var(--mut);margin-top:30px}
+.menuB{display:none}
+@media(max-width:760px){.app{grid-template-columns:1fr}aside{position:fixed;inset-block:0;inset-inline-start:0;width:270px;z-index:6;transform:translateX(110%);transition:transform .2s;overflow:auto}aside.open{transform:none}.menuB{display:inline-grid;place-items:center;width:44px;height:44px;border:1px solid var(--ln);border-radius:12px;background:var(--card);margin-bottom:12px}}
+@media(prefers-reduced-motion:reduce){.drawer,aside{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside id="side"></aside>
+<main>
+<button class="menuB" id="menuB" aria-label="תפריט"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="2"/></svg></button>
+<h1 id="ttl"></h1>
+<p class="meta" id="meta"></p>
+<form class="quick" id="qf"><input id="qi" placeholder="משימה חדשה… (Enter להוספה, N מכל מקום)" autocomplete="off"><button class="btn">הוספה</button></form>
+<div id="list"></div>
+<p class="note">הנתונים נשמרים בדפדפן הזה בלבד. לגיבוי או מעבר מכשיר: <button class="btn g" id="exp" style="min-height:32px;padding:2px 10px">העתקת גיבוי</button> <button class="btn g" id="imp" style="min-height:32px;padding:2px 10px">שחזור</button></p>
+</main>
+</div>
+<div class="drawer" id="dr" aria-label="פרטי משימה"></div>
+<div class="toast" id="toast"><span id="tmsg"></span><button id="undo">ביטול</button></div>
+
+<script>
+{
+const I={
+inbox:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l2-7h10l2 7v5H3z"/><path d="M3 11h4l1 2h4l1-2h4"/></svg>',
+today:'<svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 2l2.4 5 5.4.6-4 3.7 1.1 5.4L10 14l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z"/></svg>',
+up:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="14" height="13" rx="2"/><path d="M3 8h14M7 2v4M13 2v4"/></svg>',
+any:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h12M4 10h12M4 15h12"/></svg>',
+some:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h14v9H3zM2 4h16v3H2zM8 10h4"/></svg>',
+log:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="7"/><path d="M7 10l2 2 4-4"/></svg>',
+trash:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h12M8 6V3h4v3M5 6l1 11h8l1-11"/></svg>',
+proj:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/></svg>'};
+const VIEWS=[['inbox','תיבת דואר נכנס'],['today','היום'],['up','בקרוב'],['any','בכל עת'],['some','יום אחד'],['log','יומן ביצוע'],['trash','פח']];
+const K='seder-v1';
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ds(new Date());
+const addD=n=>{const d=new Date();d.setDate(d.getDate()+n);return ds(d)};
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10);
+const fmt=s=>{const d=pd(s),t=pd(today()),diff=Math.round((d-t)/864e5);if(diff===0)return'היום';if(diff===1)return'מחר';if(diff===-1)return'אתמול';return d.toLocaleDateString('he-IL',{weekday:diff>0&&diff<7?'long':undefined,day:'numeric',month:'short'})};
+
+function sample(){const p1=uid(),p2=uid();return{projects:[{id:p1,name:'מעבר דירה',notes:''},{id:p2,name:'השקת הבוט',notes:''}],tasks:[
+{id:uid(),title:'להתקשר לחברת ההובלות',when:'today',date:null,proj:p1,head:'לפני',notes:'לבקש הצעה לשבוע הבא',cl:[{t:'לקבל 3 הצעות',d:false},{t:'לבדוק ביטוח',d:false}],tags:['טלפון'],due:addD(3),done:null,del:false},
+{id:uid(),title:'לארוז ספרים',when:'any',date:null,proj:p1,head:'אריזה',notes:'',cl:[],tags:[],due:null,done:null,del:false},
+{id:uid(),title:'לכתוב README לבוט',when:'today',date:null,proj:p2,head:'',notes:'',cl:[],tags:['כתיבה'],due:null,done:null,del:false},
+{id:uid(),title:'לבדוק שילוב עם היומן',when:'date',date:addD(2),proj:p2,head:'',notes:'',cl:[],tags:[],due:null,done:null,del:false},
+{id:uid(),title:'ללמוד לנגן בגיטרה',when:'some',date:null,proj:null,head:'',notes:'',cl:[],tags:['אישי'],due:null,done:null,del:false},
+{id:uid(),title:'רעיון: לסדר את המחסן',when:'inbox',date:null,proj:null,head:'',notes:'',cl:[],tags:[],due:null,done:null,del:false}]}}
+let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!S||!S.tasks)S=sample();
+let view='today',sel=null,last=null,q='';
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const snap=msg=>{last=JSON.stringify(S);const t=document.getElementById('toast');document.getElementById('tmsg').textContent=msg;t.style.display='flex';clearTimeout(snap.h);snap.h=setTimeout(()=>t.style.display='none',5000)};
+document.getElementById('undo').onclick=()=>{if(last){S=JSON.parse(last);last=null;save();render()}document.getElementById('toast').style.display='none'};
+
+// promote scheduled items whose date has arrived
+const isToday=t=>t.when==='today'||(t.when==='date'&&t.date&&t.date<=today());
+const live=t=>!t.del&&!t.done;
+function inView(t,v){
+ if(v==='trash')return t.del;
+ if(v==='log')return !t.del&&t.done;
+ if(!live(t))return false;
+ if(v==='inbox')return t.when==='inbox'&&!t.proj;
+ if(v==='today')return isToday(t)||(t.due&&t.due<=today());
+ if(v==='up')return t.when==='date'&&t.date>today();
+ if(v==='any')return t.when!=='some'&&t.when!=='inbox'&&!(t.when==='date'&&t.date>today())||(t.when==='inbox'&&t.proj);
+ if(v==='some')return t.when==='some';
+ if(v.startsWith('p:'))return t.proj===v.slice(2);
+ return false}
+const count=v=>S.tasks.filter(t=>inView(t,v)).length;
+
+function side(){
+ const a=document.getElementById('side');
+ a.innerHTML='<div class="brand">סדר</div>'+VIEWS.map(([k,n])=>`<button class="nav${view===k?' on':''}" data-v="${k}">${I[k]}<span>${n}</span>${['inbox','today'].includes(k)&&count(k)?`<span class="c">${count(k)}</span>`:''}</button>`).join('')
+ +'<div class="sep"></div><div class="sub">פרויקטים</div>'
+ +S.projects.map(p=>`<button class="nav${view==='p:'+p.id?' on':''}" data-v="p:${esc(p.id)}">${I.proj}<span>${esc(p.name)}</span><span class="c">${count('p:'+p.id)||''}</span></button>`).join('')
+ +'<button class="nav addp" id="addp">＋ פרויקט חדש</button>'
+ +'<div class="sep"></div><input id="srch" placeholder="חיפוש…" value="'+esc(q)+'" style="min-height:44px;border-radius:10px;border:0;padding:8px 12px;background:rgba(255,255,255,.18);color:inherit">';
+ a.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;q='';sel=null;a.classList.remove('open');render()});
+ a.querySelector('#addp').onclick=()=>{const p={id:uid(),name:'פרויקט חדש',notes:''};S.projects.push(p);view='p:'+p.id;save();render();setTimeout(()=>{const i=document.querySelector('h1 input');i&&(i.focus(),i.select())})};
+ const s=a.querySelector('#srch');s.oninput=()=>{q=s.value;list();head()};
+}
+function head(){
+ const h=document.getElementById('ttl'),m=document.getElementById('meta');
+ if(q){h.textContent='חיפוש: '+q;m.textContent='';return}
+ if(view.startsWith('p:')){const p=S.projects.find(x=>x.id===view.slice(2));if(!p){view='today';return head()}
+  h.innerHTML=`${I.proj.replace('<svg','<svg width="34" height="34" style="color:var(--em)"')}<input aria-label="שם הפרויקט" value="${esc(p.name)}">`;
+  h.querySelector('input').onchange=e=>{p.name=e.target.value.trim()||'ללא שם';save();side()};
+  const all=S.tasks.filter(t=>t.proj===p.id&&!t.del),dn=all.filter(t=>t.done).length;
+  m.innerHTML=`${dn} מתוך ${all.length} הושלמו · <button class="btn g" id="delp" style="min-height:32px;padding:2px 10px">מחיקת פרויקט</button>`;
+  m.querySelector('#delp').onclick=()=>{snap('הפרויקט נמחק');S.tasks.forEach(t=>{if(t.proj===p.id)t.del=true});S.projects=S.projects.filter(x=>x!==p);view='today';save();render()};return}
+ const n=VIEWS.find(v=>v[0]===view)[1];h.innerHTML=I[view].replace('<svg','<svg width="34" height="34" style="color:var(--em)"')+esc(n);
+ m.textContent=view==='today'?new Date().toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'}):view==='trash'&&count('trash')?'':' ';
+ if(view==='trash'&&count('trash')){m.innerHTML='<button class="btn d" id="empt">ריקון הפח</button>';m.querySelector('#empt').onclick=()=>{snap('הפח רוקן');S.tasks=S.tasks.filter(t=>!t.del);save();render()}}
+}
+function item(t){
+ const p=S.projects.find(x=>x.id===t.proj),cl=t.cl.length?`${t.cl.filter(c=>c.d).length}/${t.cl.length}`:'';
+ const bits=[];
+ if(view!=='today'&&isToday(t)&&live(t))bits.push('<span class="star">★ היום</span>');
+ if(t.when==='date'&&t.date&&view!=='up')bits.push('<span class="pill">'+fmt(t.date)+'</span>');
+ if(t.due)bits.push('<span class="pill due">יעד: '+fmt(t.due)+'</span>');
+ if(p&&!view.startsWith('p:'))bits.push('<span>'+esc(p.name)+'</span>');
+ if(cl)bits.push('<span>☑ '+cl+'</span>');
+ if(t.notes)bits.push('<span>📝</span>'.replace('📝','· הערות'));
+ t.tags.forEach(g=>bits.push('<span class="pill">#'+esc(g)+'</span>'));
+ if(t.done&&view==='log')bits.push('<span>'+fmt(t.done)+'</span>');
+ return `<li class="t${sel===t.id?' sel':''}" data-id="${esc(t.id)}"><button class="ck${t.done?' done':''}" aria-label="סימון כבוצע"></button><div class="tt"><b>${esc(t.title)}</b>${bits.length?'<div class="tags">'+bits.join('')+'</div>':''}</div></li>`}
+const EMPTY={today:'אין משימות להיום. נהדר.',inbox:'התיבה ריקה. כל רעיון חדש נכנס לכאן קודם.',up:'שום דבר לא מתוכנן קדימה.',some:'אין כאן חלומות עדיין.',log:'עוד לא הושלמה אף משימה.',trash:'הפח ריק.',any:'אין משימות פתוחות.'};
+function list(){
+ const L=document.getElementById('list');let ts,html='';
+ if(q){const s=q.toLowerCase();ts=S.tasks.filter(t=>!t.del&&(t.title+' '+t.notes+' '+t.tags.join(' ')).toLowerCase().includes(s));html='<ul>'+ts.map(item).join('')+'</ul>'}
+ else{ts=S.tasks.filter(t=>inView(t,view));
+  if(view==='up'){const g={};ts.sort((a,b)=>a.date<b.date?-1:1).forEach(t=>(g[t.date]=g[t.date]||[]).push(t));html=Object.keys(g).map(d=>`<h2>${esc(fmt(d))}</h2><ul>${g[d].map(item).join('')}</ul>`).join('')}
+  else if(view.startsWith('p:')){const g={};ts.forEach(t=>(g[t.head||'']=g[t.head||'']||[]).push(t));html=Object.keys(g).sort((a,b)=>a===''?-1:b===''?1:0).map(h=>(h?`<h2>${esc(h)}</h2>`:'')+'<ul>'+g[h].map(item).join('')+'</ul>').join('');
+   const dn=S.tasks.filter(t=>t.proj===view.slice(2)&&t.done&&!t.del);if(dn.length)html+='<h2 style="color:var(--mut)">הושלמו</h2><ul>'+dn.map(item).join('')+'</ul>'}
+  else if(view==='log'){ts.sort((a,b)=>a.done<b.done?1:-1);html='<ul>'+ts.map(item).join('')+'</ul>'}
+  else html='<ul>'+ts.map(item).join('')+'</ul>'}
+ if(!ts.length&&!html.includes('<li'))html=`<div class="empty"><svg viewBox="0 0 120 120"><rect x="22" y="20" width="76" height="86" rx="10" fill="var(--pk)"/><rect x="34" y="12" width="52" height="18" rx="6" fill="var(--em)"/><path d="M40 60l12 12 28-28" stroke="var(--em)" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>${q?'לא נמצאו תוצאות.':EMPTY[view]||'הפרויקט ריק. הוסיפו משימה למעלה.'}</div>`;
+ L.innerHTML=html;
+ L.querySelectorAll('.t').forEach(li=>{const t=S.tasks.find(x=>x.id===li.dataset.id);
+  li.querySelector('.ck').onclick=e=>{e.stopPropagation();if(t.del){t.del=false;snap('שוחזר')}else{t.done=t.done?null:today();if(t.done)snap('הושלם ✓')}save();render()};
+  li.onclick=()=>{sel=t.id;render()}})}
+
+function drawer(){
+ const D=document.getElementById('dr'),t=S.tasks.find(x=>x.id===sel);
+ if(!t){D.classList.remove('open');return}
+ D.classList.add('open');
+ const W=[['inbox','תיבה'],['today','היום'],['date','בתאריך'],['any','בכל עת'],['some','יום אחד']];
+ D.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><strong>פרטי משימה</strong><button class="btn g" id="cls" aria-label="סגירה">✕</button></div>
+ <label for="f-t">כותרת</label><input id="f-t" value="${esc(t.title)}">
+ <label for="f-n">הערות</label><textarea id="f-n">${esc(t.notes)}</textarea>
+ <label>מתי</label><div class="when">${W.map(([k,n])=>`<button data-w="${k}" class="${t.when===k?'on':''}">${n}</button>`).join('')}</div>
+ ${t.when==='date'?`<label for="f-d">תאריך התחלה</label><input type="date" id="f-d" value="${esc(t.date||addD(1))}">`:''}
+ <label for="f-due">תאריך יעד (דדליין)</label><input type="date" id="f-due" value="${esc(t.due||'')}">
+ <label for="f-p">פרויקט</label><select id="f-p"><option value="">ללא</option>${S.projects.map(p=>`<option value="${esc(p.id)}"${t.proj===p.id?' selected':''}>${esc(p.name)}</option>`).join('')}</select>
+ ${t.proj?`<label for="f-h">כותרת משנה בפרויקט</label><input id="f-h" value="${esc(t.head)}" placeholder="למשל: שלב א׳">`:''}
+ <label for="f-g">תגיות (מופרדות בפסיק)</label><input id="f-g" value="${esc(t.tags.join(', '))}">
+ <label>צ׳קליסט</label><ul class="cl">${t.cl.map((c,i)=>`<li><button class="ck${c.d?' done':''}" data-i="${i}" aria-label="סימון"></button><input type="text" data-ci="${i}" value="${esc(c.t)}"><button class="btn g" data-rm="${i}" style="min-height:36px;padding:2px 10px" aria-label="הסרה">✕</button></li>`).join('')}</ul>
+ <input id="f-cl" placeholder="＋ פריט חדש (Enter)" style="margin-top:6px">
+ <div class="row"><button class="btn" id="dn">${t.done?'החזרה לפתוח':'סימון כבוצע'}</button><button class="btn d" id="rm">${t.del?'מחיקה לצמיתות':'העברה לפח'}</button>${t.del?'<button class="btn g" id="rs">שחזור</button>':''}</div>`;
+ const $=s=>D.querySelector(s),up=()=>{save();side();list()};
+ $('#cls').onclick=()=>{sel=null;render()};
+ $('#f-t').oninput=e=>{t.title=e.target.value;up()};
+ $('#f-n').oninput=e=>{t.notes=e.target.value;up()};
+ D.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{t.when=b.dataset.w;if(t.when==='date'&&!t.date)t.date=addD(1);save();render()});
+ $('#f-d')&&($('#f-d').onchange=e=>{t.date=e.target.value||null;up()});
+ $('#f-due').onchange=e=>{t.due=e.target.value||null;up()};
+ $('#f-p').onchange=e=>{t.proj=e.target.value||null;save();render()};
+ $('#f-h')&&($('#f-h').onchange=e=>{t.head=e.target.value.trim();up()});
+ $('#f-g').onchange=e=>{t.tags=e.target.value.split(',').map(s=>s.trim().replace(/^#/,'')).filter(Boolean);up()};
+ D.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{t.cl[b.dataset.i].d=!t.cl[b.dataset.i].d;save();render()});
+ D.querySelectorAll('[data-ci]').forEach(b=>b.oninput=()=>{t.cl[b.dataset.ci].t=b.value;save()});
+ D.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{t.cl.splice(b.dataset.rm,1);save();render()});
+ $('#f-cl').onkeydown=e=>{if(e.key==='Enter'&&e.target.value.trim()){t.cl.push({t:e.target.value.trim(),d:false});save();render();D.querySelector('#f-cl').focus()}};
+ $('#dn').onclick=()=>{t.done=t.done?null:today();save();render()};
+ $('#rm').onclick=()=>{snap(t.del?'נמחק לצמיתות':'הועבר לפח');if(t.del)S.tasks=S.tasks.filter(x=>x!==t);else t.del=true;sel=null;save();render()};
+ $('#rs')&&($('#rs').onclick=()=>{t.del=false;save();render()});
+}
+function render(){side();head();list();drawer()}
+
+document.getElementById('qf').onsubmit=e=>{e.preventDefault();const i=document.getElementById('qi'),v=i.value.trim();if(!v)return;
+ const t={id:uid(),title:v,when:'inbox',date:null,proj:null,head:'',notes:'',cl:[],tags:[],due:null,done:null,del:false};
+ const tg=v.match(/#[^\s#]+/g);if(tg){t.tags=tg.map(x=>x.slice(1));t.title=v.replace(/#[^\s#]+/g,'').trim()||v}
+ if(view==='today')t.when='today';else if(view==='some')t.when='some';else if(view==='any')t.when='any';else if(view==='up'){t.when='date';t.date=addD(1)}else if(view.startsWith('p:')){t.proj=view.slice(2);t.when='any'}
+ S.tasks.unshift(t);i.value='';save();render()};
+document.getElementById('menuB').onclick=()=>document.getElementById('side').classList.toggle('open');
+document.addEventListener('keydown',e=>{const tag=e.target.tagName;if(e.key==='Escape'){sel=null;render()}if((e.key==='n'||e.key==='מ')&&!['INPUT','TEXTAREA','SELECT'].includes(tag)){e.preventDefault();document.getElementById('qi').focus()}});
+document.getElementById('exp').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));snap('הגיבוי הועתק ללוח')}catch(e){snap('ההעתקה נחסמה')}};
+document.getElementById('imp').onclick=()=>{const D=document.getElementById('dr');sel=null;D.classList.add('open');D.innerHTML='<strong>שחזור מגיבוי</strong><label for="bk">הדביקו כאן את טקסט הגיבוי</label><textarea id="bk" style="min-height:200px"></textarea><div class="row"><button class="btn" id="go">שחזור</button><button class="btn g" id="cx">ביטול</button></div>';
+ D.querySelector('#cx').onclick=()=>D.classList.remove('open');
+ D.querySelector('#go').onclick=()=>{try{const n=JSON.parse(D.querySelector('#bk').value);if(!n.tasks||!n.projects)throw 0;snap('שוחזר מגיבוי');S=n;save();D.classList.remove('open');render()}catch(e){D.querySelector('label').textContent='הטקסט לא תקין, נסו שוב'}}};
+render();
+}
+</script>
+</body>
+</html>

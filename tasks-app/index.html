@@ -83,7 +83,7 @@ ul{list-style:none;margin:0;padding:0}
 <p class="meta" id="meta"></p>
 <form class="quick" id="qf"><input id="qi" placeholder="משימה חדשה… (Enter להוספה, N מכל מקום)" autocomplete="off"><button class="btn">הוספה</button></form>
 <div id="list"></div>
-<p class="note">הנתונים נשמרים בדפדפן הזה בלבד. לגיבוי או מעבר מכשיר: <button class="btn g" id="exp" style="min-height:32px;padding:2px 10px">העתקת גיבוי</button> <button class="btn g" id="imp" style="min-height:32px;padding:2px 10px">שחזור</button></p>
+<p class="note"><b id="sync">מתחבר…</b> · המשימות מסתנכרנות לחשבון Claude שלך בכל מכשיר. גיבוי ידני: <button class="btn g" id="exp" style="min-height:32px;padding:2px 10px">העתקת גיבוי</button> <button class="btn g" id="imp" style="min-height:32px;padding:2px 10px">שחזור</button></p>
 </main>
 </div>
 <div class="drawer" id="dr" aria-label="פרטי משימה"></div>
@@ -121,7 +121,7 @@ function sample(){const p1=uid(),p2=uid();return{projects:[{id:p1,name:'מעבר
 let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
 if(!S||!S.tasks)S=sample();
 let view='today',sel=null,last=null,q='';
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}push()};
 const snap=msg=>{last=JSON.stringify(S);const t=document.getElementById('toast');document.getElementById('tmsg').textContent=msg;t.style.display='flex';clearTimeout(snap.h);snap.h=setTimeout(()=>t.style.display='none',5000)};
 document.getElementById('undo').onclick=()=>{if(last){S=JSON.parse(last);last=null;save();render()}document.getElementById('toast').style.display='none'};
 
@@ -241,6 +241,19 @@ document.getElementById('exp').onclick=async()=>{try{await navigator.clipboard.w
 document.getElementById('imp').onclick=()=>{const D=document.getElementById('dr');sel=null;D.classList.add('open');D.innerHTML='<strong>שחזור מגיבוי</strong><label for="bk">הדביקו כאן את טקסט הגיבוי</label><textarea id="bk" style="min-height:200px"></textarea><div class="row"><button class="btn" id="go">שחזור</button><button class="btn g" id="cx">ביטול</button></div>';
  D.querySelector('#cx').onclick=()=>D.classList.remove('open');
  D.querySelector('#go').onclick=()=>{try{const n=JSON.parse(D.querySelector('#bk').value);if(!n.tasks||!n.projects)throw 0;snap('שוחזר מגיבוי');S=n;save();D.classList.remove('open');render()}catch(e){D.querySelector('label').textContent='הטקסט לא תקין, נסו שוב'}}};
+
+let dref=null,lastSent='',timer=null;
+const st=m=>{const e=document.getElementById('sync');if(e)e.textContent=m};
+function push(){if(!dref)return;clearTimeout(timer);st('שומר…');timer=setTimeout(async()=>{const j=JSON.stringify(S);if(j===lastSent){st('מסונכרן ✓');return}lastSent=j;try{await dref.set({j,ts:Date.now()});st('מסונכרן ✓')}catch(e){lastSent='';st('שגיאת סנכרון — נשמר מקומית')}},700)}
+(async()=>{const off=()=>st('לא מסונכרן — נשמר בדפדפן הזה בלבד');const to=setTimeout(off,10000);
+ try{const db=await claude.use('db'),u=await claude.use('user');if(!db||!u){clearTimeout(to);off();return}
+  const id=await u.id();const ref=db.collection('data/users/'+id).doc('state');let first=true;
+  ref.onSnapshot(sn=>{clearTimeout(to);let d=null;try{d=typeof sn?.data==='function'?sn.data():sn}catch(e){}
+   if(!dref)dref=ref;
+   if(d&&d.j){if(d.j!==lastSent&&d.j!==JSON.stringify(S)){try{const n=JSON.parse(d.j);if(n.tasks&&n.projects){S=n;lastSent=d.j;try{localStorage.setItem(K,d.j)}catch(e){}if(!document.querySelector('.drawer.open :focus'))render()}}catch(e){}}else lastSent=d.j;st('מסונכרן ✓')}
+   else if(first)push();
+   first=false},e=>{clearTimeout(to);st('שגיאת סנכרון — נשמר מקומית')});
+ }catch(e){clearTimeout(to);off()}})();
 render();
 }
 </script>
